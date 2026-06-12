@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Build outputs
+build/
+dist/
+*.spec
+assets/icons/*.iconset/
+
+# Runtime state
+download_history.json
+download_queue.json
