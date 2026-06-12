@@ -1,30 +1,47 @@
 # Alpaka Inc - YouTube Downloader Pro
 
-Darmowa aplikacja GUI do pobierania filmow i playlist z YouTube z kolejka, historia, wyborem formatu i rozdzielczosci.
+AlpakaYTPro is a free desktop GUI application for downloading YouTube videos and playlists with queue management, history tracking, format selection, and a polished dark desktop interface.
 
-## Struktura projektu
+## Features
 
-- `app.py` - glowna aplikacja GUI
-- `assets/icons/` - ikony aplikacji (`alpaka.icns`, `alpaka_1024.png`)
-- `scripts/generate_icon_assets.py` - generator assetow ikon
-- `build_app.sh` - build dla macOS
-- `build_windows.bat` - build dla Windows
-- `windows_version_info.txt` - metadane EXE dla Windows
-- `.github/workflows/build-release.yml` - automatyczny build macOS i Windows
-- `Makefile` - skroty komend
+- Video and playlist downloads
+- Queue management with saved queue state
+- Download history
+- Format selection: `mp4`, `mkv`, `webm`, `mp3`, `wav`
+- Resolution selection: `Best`, `2160p`, `1440p`, `1080p`, `720p`, `480p`
+- Audio bitrate selection: `128`, `192`, `256`, `320`
+- Optional subtitle download
+- Optional thumbnail download
+- Playlist mode
+- Dark desktop-style UI
 
-## Wymagania
+## Project Structure
 
-- Python 3.10+
+- `app.py` - main desktop application
+- `assets/icons/` - app icons (`alpaka.icns`, `alpaka.ico`, `alpaka_1024.png`)
+- `scripts/generate_icon_assets.py` - icon asset generator
+- `build_app.sh` - macOS build script
+- `build_windows.bat` - Windows build script
+- `windows_version_info.txt` - Windows EXE metadata
+- `.github/workflows/build-release.yml` - GitHub Actions workflow for macOS and Windows builds
+- `Makefile` - helper commands
+
+## Requirements
+
+- Python 3.10 or newer
 - `ffmpeg`
 
-Na macOS:
+On macOS:
 
 ```bash
 brew install ffmpeg
 ```
 
-## Instalacja
+On Windows:
+
+- Install `ffmpeg` and make sure it is available in `PATH`
+
+## Installation
 
 ```bash
 python3 -m venv .venv
@@ -32,103 +49,103 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Uruchomienie
+## Run the App
 
 ```bash
 python app.py
 ```
 
-Lub:
+Or:
 
 ```bash
 make run
 ```
 
-## Funkcje
+## Build on macOS
 
-- backlog/kolejka pobieran
-- historia pobran (`download_history.json`)
-- formaty: `mp4`, `mkv`, `webm`, `mp3`, `wav`
-- rozdzielczosci: `Best`, `2160p`, `1440p`, `1080p`, `720p`, `480p`
-- audio bitrate: `128`, `192`, `256`, `320`
-- napisy, miniaturki i playlisty
-
-## Kompilacja
-
-Zainstaluj narzedzia build:
+Install build dependencies:
 
 ```bash
 pip install -r requirements-build.txt
 ```
 
-Zbuduj plik wykonywalny:
+Build the macOS app bundle:
 
 ```bash
 ./build_app.sh
 ```
 
-Lub:
+Or:
 
 ```bash
 make build
 ```
 
-Wynik:
+Build output:
 
 - `dist/AlpakaYTPro.app`
 - `dist/AlpakaYTPro-macOS.zip`
 
-Build jest zwykly, bez obfuskacji kodu.
+## Build on Windows
 
-## Build dla Windows
-
-Lokalny build `.exe` trzeba uruchomic na Windowsie.
-
-Zainstaluj zaleznosci:
+Install dependencies:
 
 ```bat
 pip install -r requirements.txt
 pip install -r requirements-build.txt
 ```
 
-Uruchom build:
+Build the Windows executable:
 
 ```bat
 build_windows.bat
 ```
 
-Wynik:
+Build output:
 
 - `dist\AlpakaYTPro.exe`
 
-Metadane EXE:
+Windows executable metadata:
 
-- firma: `Alpaka Inc`
-- produkt: `Alpaka Inc - YouTube Downloader Pro`
-- plik: `AlpakaYTPro.exe`
-- wersja: `1.0.0`
+- Company: `Alpaka Inc`
+- Product: `Alpaka Inc - YouTube Downloader Pro`
+- Filename: `AlpakaYTPro.exe`
+- Version: `1.0.0`
 
-## Build wszystkiego z Maca
+## Build Everything from macOS
 
-Jesli pracujesz tylko na Macu, najwygodniej budowac:
+If you work only on macOS, the recommended workflow is:
 
-- lokalnie: `macOS .app`
-- przez GitHub Actions: `macOS .app.zip` i `Windows .exe`
+- build the macOS app locally
+- build the Windows `.exe` through GitHub Actions
 
-Workflow:
+Steps:
 
-1. wrzucasz projekt na GitHub
-2. odpalasz workflow `Build Release Artifacts`
-3. pobierasz artefakty z zakladki Actions
+1. Push the project to GitHub
+2. Open the `Actions` tab
+3. Run the `Build Release Artifacts` workflow manually, or let it run automatically on push
+4. Download the build artifacts from the workflow run
 
-## Ikony i branding
+Artifacts produced by GitHub Actions:
 
-- nazwa binarki: `AlpakaYTPro`
-- bundle id: `pl.alpaka-inc.alpakaytpro`
-- ikony: `assets/icons/alpaka.icns`, `assets/icons/alpaka.ico`
+- macOS app archive
+- Windows executable
 
-Regeneracja ikon:
+## Branding
+
+- App name: `AlpakaYTPro`
+- Bundle identifier: `pl.alpaka-inc.alpakaytpro`
+- macOS icon: `assets/icons/alpaka.icns`
+- Windows icon: `assets/icons/alpaka.ico`
+
+Regenerate icon assets:
 
 ```bash
 make icons
 ```
+
+## Notes
+
+- Queue state is stored locally in `download_queue.json`
+- Download history is stored locally in `download_history.json`
+- These runtime files are ignored by Git and are not required in the repository

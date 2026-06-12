@@ -21,7 +21,7 @@ QUEUE_PATH = os.path.join(APP_DIR, "download_queue.json")
 class DownloadItem:
     url: str
     title: str
-    status: str = "oczekuje"
+    status: str = "waiting"
 
     def to_dict(self) -> dict:
         return {"url": self.url, "title": self.title, "status": self.status}
@@ -46,7 +46,7 @@ class YouTubeDownloaderApp:
         self.root.minsize(980, 660)
         self.root.configure(bg="#16181d")
 
-        self.status_var = tk.StringVar(value="Gotowe do pobierania")
+        self.status_var = tk.StringVar(value="Ready to download")
         self.progress_var = tk.DoubleVar(value=0.0)
         self.download_dir_var = tk.StringVar(value=os.path.expanduser("~/Downloads"))
         self.url_var = tk.StringVar()
@@ -57,8 +57,8 @@ class YouTubeDownloaderApp:
         self.thumb_var = tk.BooleanVar(value=False)
         self.audio_bitrate_var = tk.StringVar(value="320")
         self.audio_codec_var = tk.StringVar(value="mp3")
-        self.queue_summary_var = tk.StringVar(value="Backlog: 0 pozycji")
-        self.history_summary_var = tk.StringVar(value="Historia: 0 wpisow")
+        self.queue_summary_var = tk.StringVar(value="Queue: 0 items")
+        self.history_summary_var = tk.StringVar(value="History: 0 entries")
         self.folder_summary_var = tk.StringVar(value=self.download_dir_var.get())
         self.output_summary_var = tk.StringVar(value="")
 
@@ -135,7 +135,7 @@ class YouTubeDownloaderApp:
         ttk.Label(header, text="YouTube Downloader Pro", style="SubBrand.TLabel").grid(row=1, column=0, sticky="w", pady=(4, 0))
         ttk.Label(
             header,
-            text="Nowoczesny downloader z kolejka, historia i prostym eksportem audio lub video.",
+            text="A modern downloader with queue management, history, and simple audio or video export.",
             style="SubBrand.TLabel",
         ).grid(row=2, column=0, sticky="w", pady=(2, 0))
 
@@ -146,17 +146,17 @@ class YouTubeDownloaderApp:
         stats.columnconfigure(1, weight=1)
         stats.columnconfigure(2, weight=1)
         self.stat_cards = [
-            self._build_stat_card(stats, 0, "Folder docelowy", self.folder_summary_var),
-            self._build_stat_card(stats, 1, "Kolejka", self.queue_summary_var),
-            self._build_stat_card(stats, 2, "Historia", self.history_summary_var),
+            self._build_stat_card(stats, 0, "Output folder", self.folder_summary_var),
+            self._build_stat_card(stats, 1, "Queue", self.queue_summary_var),
+            self._build_stat_card(stats, 2, "History", self.history_summary_var),
         ]
 
-        self.left = ttk.LabelFrame(outer, text="Nowe pobieranie", padding=14, style="Card.TLabelframe")
+        self.left = ttk.LabelFrame(outer, text="New Download", padding=14, style="Card.TLabelframe")
         left = self.left
         left.grid(row=2, column=0, sticky="nsew", padx=(0, 10), pady=(0, 10))
         left.columnconfigure(0, weight=1)
 
-        ttk.Label(left, text="Link do filmu lub playlisty", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(left, text="Video or playlist URL", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w")
         self.url_entry = ttk.Entry(left, textvariable=self.url_var)
         self.url_entry.grid(row=1, column=0, sticky="ew", pady=(4, 8))
 
@@ -164,12 +164,12 @@ class YouTubeDownloaderApp:
         folder_row.grid(row=2, column=0, sticky="ew", pady=(0, 8))
         folder_row.columnconfigure(0, weight=1)
         ttk.Entry(folder_row, textvariable=self.download_dir_var).grid(row=0, column=0, sticky="ew")
-        ttk.Button(folder_row, text="Folder...", command=self.choose_folder, style="Secondary.TButton").grid(row=0, column=1, padx=(8, 0))
+        ttk.Button(folder_row, text="Browse...", command=self.choose_folder, style="Secondary.TButton").grid(row=0, column=1, padx=(8, 0))
 
         quality_card = ttk.Frame(left, padding=12, style="Surface.TFrame")
         quality_card.grid(row=3, column=0, sticky="ew", pady=(6, 8))
         quality_card.columnconfigure(0, weight=1)
-        ttk.Label(quality_card, text="Jakosc i format", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
+        ttk.Label(quality_card, text="Quality and Format", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
 
         opts_grid = ttk.Frame(quality_card)
         opts_grid.grid(row=1, column=0, sticky="ew")
@@ -186,7 +186,7 @@ class YouTubeDownloaderApp:
             width=9,
         )
         self.format_box.grid(row=0, column=1, sticky="ew", padx=(5, 10))
-        ttk.Label(opts_grid, text="Rozdzielczosc").grid(row=0, column=2, sticky="w")
+        ttk.Label(opts_grid, text="Resolution").grid(row=0, column=2, sticky="w")
         self.resolution_box = ttk.Combobox(
             opts_grid,
             textvariable=self.resolution_var,
@@ -209,11 +209,11 @@ class YouTubeDownloaderApp:
         extras_card = ttk.Frame(left, padding=12, style="Surface.TFrame")
         extras_card.grid(row=4, column=0, sticky="ew", pady=(0, 8))
         extras_card.columnconfigure(0, weight=1)
-        ttk.Label(extras_card, text="Dodatkowe opcje", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
+        ttk.Label(extras_card, text="Extra Options", style="SectionTitle.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
 
         audio_opts = ttk.Frame(extras_card)
         audio_opts.grid(row=1, column=0, sticky="w")
-        ttk.Label(audio_opts, text="Kodek audio").pack(side="left")
+        ttk.Label(audio_opts, text="Audio codec").pack(side="left")
         self.codec_box = ttk.Combobox(
             audio_opts,
             textvariable=self.audio_codec_var,
@@ -222,27 +222,27 @@ class YouTubeDownloaderApp:
             width=8,
         )
         self.codec_box.pack(side="left", padx=(8, 20))
-        ttk.Checkbutton(audio_opts, text="Pobierz napisy", variable=self.subtitle_var).pack(side="left", padx=(0, 12))
-        ttk.Checkbutton(audio_opts, text="Pobierz miniaturke", variable=self.thumb_var).pack(side="left", padx=(0, 12))
-        ttk.Checkbutton(audio_opts, text="Traktuj jako playliste", variable=self.playlist_var).pack(side="left")
+        ttk.Checkbutton(audio_opts, text="Download subtitles", variable=self.subtitle_var).pack(side="left", padx=(0, 12))
+        ttk.Checkbutton(audio_opts, text="Download thumbnail", variable=self.thumb_var).pack(side="left", padx=(0, 12))
+        ttk.Checkbutton(audio_opts, text="Treat as playlist", variable=self.playlist_var).pack(side="left")
 
         self.controls = ttk.Frame(left)
         controls = self.controls
         controls.grid(row=5, column=0, sticky="ew", pady=(4, 0))
         controls.columnconfigure((0, 1, 2), weight=1)
-        self.paste_button = ttk.Button(controls, text="Wklej ze schowka", command=self.paste_clipboard, style="Secondary.TButton")
+        self.paste_button = ttk.Button(controls, text="Paste from clipboard", command=self.paste_clipboard, style="Secondary.TButton")
         self.paste_button.grid(row=0, column=0, sticky="ew")
-        self.add_button = ttk.Button(controls, text="Dodaj do kolejki", style="Primary.TButton", command=self.add_to_queue)
+        self.add_button = ttk.Button(controls, text="Add to queue", style="Primary.TButton", command=self.add_to_queue)
         self.add_button.grid(row=0, column=1, sticky="ew", padx=8)
-        self.clear_button = ttk.Button(controls, text="Wyczysc pole", command=lambda: self.url_var.set(""), style="Secondary.TButton")
+        self.clear_button = ttk.Button(controls, text="Clear field", command=lambda: self.url_var.set(""), style="Secondary.TButton")
         self.clear_button.grid(row=0, column=2, sticky="ew")
 
-        self.right = ttk.LabelFrame(outer, text="Backlog / Kolejka", padding=14, style="Card.TLabelframe")
+        self.right = ttk.LabelFrame(outer, text="Queue", padding=14, style="Card.TLabelframe")
         right = self.right
         right.grid(row=2, column=1, sticky="nsew", pady=(0, 10))
         right.columnconfigure(0, weight=1)
         right.rowconfigure(0, weight=1)
-        ttk.Label(right, text="Dwuklik zaladuje wybrany link do formularza.", style="Meta.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
+        ttk.Label(right, text="Double-click a queue item to load its URL back into the form.", style="Meta.TLabel").grid(row=0, column=0, sticky="w", pady=(0, 8))
         queue_list_frame = ttk.Frame(right)
         queue_list_frame.grid(row=1, column=0, sticky="nsew")
         queue_list_frame.columnconfigure(0, weight=1)
@@ -271,22 +271,22 @@ class YouTubeDownloaderApp:
         queue_actions = self.queue_actions
         queue_actions.grid(row=2, column=0, sticky="ew", pady=(10, 0))
         queue_actions.columnconfigure((0, 1, 2, 3, 4, 5, 6), weight=1)
-        self.download_all_button = ttk.Button(queue_actions, text="Pobierz wszystko", style="Primary.TButton", command=self.start_queue)
+        self.download_all_button = ttk.Button(queue_actions, text="Download all", style="Primary.TButton", command=self.start_queue)
         self.download_all_button.grid(row=0, column=0, sticky="ew")
-        self.download_selected_button = ttk.Button(queue_actions, text="Pobierz zaznaczone", command=self.start_selected, style="Secondary.TButton")
+        self.download_selected_button = ttk.Button(queue_actions, text="Download selected", command=self.start_selected, style="Secondary.TButton")
         self.download_selected_button.grid(row=0, column=1, sticky="ew", padx=8)
         self.stop_button = ttk.Button(queue_actions, text="Stop", command=self.stop_download, style="Secondary.TButton")
         self.stop_button.grid(row=0, column=2, sticky="ew")
-        self.move_up_button = ttk.Button(queue_actions, text="Do gory", command=self.move_selected_up, style="Secondary.TButton")
+        self.move_up_button = ttk.Button(queue_actions, text="Move up", command=self.move_selected_up, style="Secondary.TButton")
         self.move_up_button.grid(row=0, column=3, sticky="ew", padx=8)
-        self.move_down_button = ttk.Button(queue_actions, text="W dol", command=self.move_selected_down, style="Secondary.TButton")
+        self.move_down_button = ttk.Button(queue_actions, text="Move down", command=self.move_selected_down, style="Secondary.TButton")
         self.move_down_button.grid(row=0, column=4, sticky="ew")
-        self.remove_button = ttk.Button(queue_actions, text="Usun zaznaczone", command=self.remove_selected, style="Secondary.TButton")
+        self.remove_button = ttk.Button(queue_actions, text="Remove selected", command=self.remove_selected, style="Secondary.TButton")
         self.remove_button.grid(row=0, column=5, sticky="ew", padx=8)
-        self.clear_backlog_button = ttk.Button(queue_actions, text="Wyczysc backlog", command=self.clear_queue, style="Secondary.TButton")
+        self.clear_backlog_button = ttk.Button(queue_actions, text="Clear queue", command=self.clear_queue, style="Secondary.TButton")
         self.clear_backlog_button.grid(row=0, column=6, sticky="ew")
 
-        history_frame = ttk.LabelFrame(right, text="Historia", padding=10, style="Card.TLabelframe")
+        history_frame = ttk.LabelFrame(right, text="History", padding=10, style="Card.TLabelframe")
         history_frame.grid(row=3, column=0, sticky="nsew", pady=(12, 0))
         history_frame.columnconfigure(0, weight=1)
         history_frame.rowconfigure(0, weight=1)
@@ -309,8 +309,8 @@ class YouTubeDownloaderApp:
         self.history_list.configure(yscrollcommand=history_scroll.set)
         history_actions = ttk.Frame(history_frame)
         history_actions.grid(row=1, column=0, sticky="w", pady=(8, 0))
-        ttk.Button(history_actions, text="Wyczysc historie", command=self.clear_history, style="Secondary.TButton").pack(side="left")
-        ttk.Button(history_actions, text="Otworz folder", command=self.open_download_folder, style="Secondary.TButton").pack(side="left", padx=(8, 0))
+        ttk.Button(history_actions, text="Clear history", command=self.clear_history, style="Secondary.TButton").pack(side="left")
+        ttk.Button(history_actions, text="Open folder", command=self.open_download_folder, style="Secondary.TButton").pack(side="left", padx=(8, 0))
 
         bottom = ttk.Frame(outer, style="App.TFrame")
         bottom.grid(row=3, column=0, columnspan=2, sticky="ew")
@@ -389,10 +389,10 @@ class YouTubeDownloaderApp:
     def _refresh_output_summary(self) -> None:
         selected_format = self.format_var.get()
         if selected_format in {"mp3", "wav"}:
-            summary = f"Wyjscie: audio only ({selected_format.upper()}) | kodek: {self.audio_codec_var.get().upper() if selected_format == 'mp3' else 'WAV'} | bitrate: {self.audio_bitrate_var.get()} kbps"
+            summary = f"Output: audio only ({selected_format.upper()}) | codec: {self.audio_codec_var.get().upper() if selected_format == 'mp3' else 'WAV'} | bitrate: {self.audio_bitrate_var.get()} kbps"
             self.resolution_box.configure(state="disabled")
         else:
-            summary = f"Wyjscie: video {selected_format.upper()} | max: {self.resolution_var.get()} | audio: najlepsze dostepne"
+            summary = f"Output: video {selected_format.upper()} | max: {self.resolution_var.get()} | audio: best available"
             self.resolution_box.configure(state="readonly")
         self.output_summary_var.set(summary)
 
@@ -415,7 +415,7 @@ class YouTubeDownloaderApp:
                     DownloadItem(
                         url=str(row.get("url", "")),
                         title=str(row.get("title", row.get("url", ""))),
-                        status=str(row.get("status", "oczekuje")),
+                        status=str(row.get("status", "waiting")),
                     )
                 )
         self.queue_items = loaded_items
@@ -429,7 +429,7 @@ class YouTubeDownloaderApp:
     def open_download_folder(self) -> None:
         folder = self.download_dir_var.get().strip()
         if not folder or not os.path.isdir(folder):
-            messagebox.showinfo("Folder", "Najpierw wybierz poprawny folder docelowy.")
+            messagebox.showinfo("Folder", "Please choose a valid output folder first.")
             return
         try:
             if sys.platform == "darwin":
@@ -439,7 +439,7 @@ class YouTubeDownloaderApp:
             else:
                 subprocess.run(["xdg-open", folder], check=False)
         except Exception as exc:  # noqa: BLE001
-            messagebox.showerror("Folder", f"Nie udalo sie otworzyc folderu: {exc}")
+            messagebox.showerror("Folder", f"Could not open the folder: {exc}")
 
     def paste_clipboard(self) -> None:
         try:
@@ -452,20 +452,20 @@ class YouTubeDownloaderApp:
     def add_to_queue(self) -> None:
         url = self.url_var.get().strip()
         if not url:
-            messagebox.showerror("Brak linku", "Wklej link do filmu lub playlisty.")
+            messagebox.showerror("Missing URL", "Paste a video or playlist URL first.")
             return
         title = self._probe_title(url)
         self.queue_items.append(DownloadItem(url=url, title=title))
         self._refresh_queue_view()
         self._save_queue()
-        self.status_var.set(f"Dodano: {title}")
+        self.status_var.set(f"Added: {title}")
 
     def _probe_title(self, url: str) -> str:
         try:
             with YoutubeDL({"quiet": True, "no_warnings": True}) as ydl:
                 info = ydl.extract_info(url, download=False)
             if "entries" in info and info["entries"]:
-                return f"[Playlista] {info.get('title', 'bez tytulu')}"
+                return f"[Playlist] {info.get('title', 'untitled')}"
             return info.get("title", url)
         except Exception:
             return url
@@ -475,17 +475,17 @@ class YouTubeDownloaderApp:
         for idx, item in enumerate(self.queue_items, start=1):
             self.queue_list.insert(tk.END, f"{idx}. [{item.status}] {item.title}")
             self.queue_list.itemconfig(idx - 1, fg=self._status_color(item.status))
-        self.queue_summary_var.set(f"Backlog: {len(self.queue_items)} pozycji")
+        self.queue_summary_var.set(f"Queue: {len(self.queue_items)} items")
 
     def _status_color(self, status: str) -> str:
         lowered = status.lower()
-        if "gotowe" in lowered:
+        if "done" in lowered:
             return "#1f6f43"
-        if "pobieranie" in lowered:
+        if "downloading" in lowered:
             return "#0f5050"
-        if "blad" in lowered:
+        if "error" in lowered:
             return "#9f2d20"
-        if "anulowane" in lowered:
+        if "cancelled" in lowered:
             return "#8a6d3b"
         return "#1f2d2d"
 
@@ -525,7 +525,7 @@ class YouTubeDownloaderApp:
 
     def clear_queue(self) -> None:
         if self.downloading:
-            messagebox.showinfo("Trwa pobieranie", "Najpierw zatrzymaj pobieranie.")
+            messagebox.showinfo("Download in progress", "Stop the current download before clearing the queue.")
             return
         self.queue_items.clear()
         self._refresh_queue_view()
@@ -534,7 +534,7 @@ class YouTubeDownloaderApp:
     def start_selected(self) -> None:
         selected = self.queue_list.curselection()
         if not selected:
-            messagebox.showinfo("Brak zaznaczenia", "Wybierz pozycje z backlogu.")
+            messagebox.showinfo("No selection", "Select one or more items from the queue.")
             return
         self.queue_items = [self.queue_items[i] for i in selected]
         self._refresh_queue_view()
@@ -543,10 +543,10 @@ class YouTubeDownloaderApp:
 
     def start_queue(self) -> None:
         if self.downloading:
-            messagebox.showinfo("Trwa pobieranie", "Pobieranie juz dziala.")
+            messagebox.showinfo("Download in progress", "A download is already running.")
             return
         if not self.queue_items:
-            messagebox.showerror("Pusta kolejka", "Dodaj linki do backlogu.")
+            messagebox.showerror("Empty queue", "Add at least one URL to the queue.")
             return
         out_dir = self.download_dir_var.get().strip()
         os.makedirs(out_dir, exist_ok=True)
@@ -558,29 +558,29 @@ class YouTubeDownloaderApp:
     def stop_download(self) -> None:
         if self.downloading:
             self.cancel_requested = True
-            self.status_var.set("Anulowanie...")
+            self.status_var.set("Cancelling...")
 
     def _queue_worker(self, out_dir: str) -> None:
         for idx, item in enumerate(self.queue_items):
             if self.cancel_requested:
-                item.status = "anulowane"
+                item.status = "cancelled"
                 self.event_queue.put(("refresh_queue", None))
                 self._save_queue()
                 break
-            item.status = "pobieranie"
+            item.status = "downloading"
             self.event_queue.put(("refresh_queue", None))
             try:
                 self._download_one(item.url, out_dir)
-                item.status = "gotowe"
-                self._append_history(item, "gotowe")
+                item.status = "done"
+                self._append_history(item, "done")
             except Exception as exc:  # noqa: BLE001
                 error_text = self._format_download_error(exc)
-                item.status = f"blad: {error_text}"
-                self._append_history(item, f"blad: {error_text}")
+                item.status = f"error: {error_text}"
+                self._append_history(item, f"error: {error_text}")
             self.event_queue.put(("refresh_queue", None))
             self._save_queue()
-            self.event_queue.put(("status", f"Przetworzono {idx + 1}/{len(self.queue_items)}"))
-        self.event_queue.put(("queue_done", "Kolejka zakonczona."))
+            self.event_queue.put(("status", f"Processed {idx + 1}/{len(self.queue_items)}"))
+        self.event_queue.put(("queue_done", "Queue finished."))
 
     def _build_format_string(self) -> str:
         if self.format_var.get() in {"mp3", "wav"}:
@@ -591,10 +591,10 @@ class YouTubeDownloaderApp:
         message = str(exc).strip() or exc.__class__.__name__
         replacements = {
             "ERROR:": "",
-            "Unsupported URL": "Nieobslugiwany link",
-            "Video unavailable": "Film niedostepny",
-            "Requested format is not available": "Wybrany format lub rozdzielczosc nie jest dostepna",
-            "Sign in to confirm your age": "Film ma ograniczenie wiekowe",
+            "Unsupported URL": "Unsupported link",
+            "Video unavailable": "Video unavailable",
+            "Requested format is not available": "The selected format or resolution is not available",
+            "Sign in to confirm your age": "This video is age-restricted",
         }
         for source, target in replacements.items():
             message = message.replace(source, target)
@@ -605,13 +605,13 @@ class YouTubeDownloaderApp:
 
         def progress_hook(data: dict) -> None:
             if self.cancel_requested:
-                raise Exception("Anulowano przez uzytkownika")
+                raise Exception("Cancelled by user")
             if data.get("status") == "downloading":
                 total = data.get("total_bytes") or data.get("total_bytes_estimate")
                 downloaded = data.get("downloaded_bytes", 0)
                 if total:
                     self.event_queue.put(("progress", max(0.0, min(100.0, (downloaded / total) * 100))))
-                self.event_queue.put(("status", "Pobieranie..."))
+                self.event_queue.put(("status", "Downloading..."))
 
         ydl_opts = {
             "format": self._build_format_string(),
@@ -641,7 +641,7 @@ class YouTubeDownloaderApp:
 
         with YoutubeDL(ydl_opts) as ydl:
             if self.cancel_requested:
-                raise Exception("Anulowano przez uzytkownika")
+                raise Exception("Cancelled by user")
             ydl.download([url])
 
     def _append_history(self, item: DownloadItem, result: str) -> None:
@@ -669,23 +669,23 @@ class YouTubeDownloaderApp:
     def _load_history_view(self) -> None:
         self.history_list.delete(0, tk.END)
         if not os.path.exists(HISTORY_PATH):
-            self.history_summary_var.set("Historia: 0 wpisow")
+            self.history_summary_var.set("History: 0 entries")
             return
         try:
             with open(HISTORY_PATH, "r", encoding="utf-8") as f:
                 entries = json.load(f)
         except Exception:
-            self.history_summary_var.set("Historia: blad odczytu")
+            self.history_summary_var.set("History: read error")
             return
         for row in reversed(entries[-60:]):
             self.history_list.insert(tk.END, f"{row['time']} | {row['result']} | {row['title']}")
-        self.history_summary_var.set(f"Historia: {len(entries)} wpisow")
+        self.history_summary_var.set(f"History: {len(entries)} entries")
 
     def clear_history(self) -> None:
         if os.path.exists(HISTORY_PATH):
             os.remove(HISTORY_PATH)
         self._load_history_view()
-        self.status_var.set("Historia wyczyszczona.")
+        self.status_var.set("History cleared.")
 
     def _process_events(self) -> None:
         try:
@@ -703,7 +703,7 @@ class YouTubeDownloaderApp:
                     self.downloading = False
                     self.cancel_requested = False
                     self.status_var.set(payload)
-                    messagebox.showinfo("Gotowe", payload)
+                    messagebox.showinfo("Done", payload)
         except queue.Empty:
             pass
         finally:
