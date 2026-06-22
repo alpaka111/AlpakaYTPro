@@ -116,7 +116,7 @@ class YouTubeDownloaderApp:
         style.configure("TLabel", background="#1d2128", foreground="#d1d5db")
         style.configure("TFrame", background="#1d2128")
         style.configure("TEntry", padding=7, fieldbackground="#252a33", foreground="#f3f4f6", borderwidth=1)
-        style.configure("TCombobox", padding=5, fieldbackground="#252a33", foreground="#f3f4f6", borderwidth=1)
+        style.configure("TCombobox", padding=5, fieldbackground="#252a33", foreground="#616161", borderwidth=1)
         style.configure("Thin.Horizontal.TProgressbar", troughcolor="#2a2f39", background="#3b82f6", borderwidth=0, thickness=6)
 
     def _build_ui(self) -> None:
@@ -321,7 +321,7 @@ class YouTubeDownloaderApp:
     def _build_stat_card(self, parent: ttk.Frame, column: int, title: str, value_var: tk.StringVar) -> tk.Frame:
         card = tk.Frame(parent, bg="#1d2128", padx=14, pady=12, highlightthickness=1, highlightbackground="#2a2f39")
         card.grid(row=0, column=column, sticky="ew", padx=(0 if column == 0 else 8, 0))
-        tk.Label(card, text=title.upper(), font=("Helvetica", 8, "bold"), fg="#97a0ad", bg="#1d2128").pack(anchor="w")
+        tk.Label(card, text=title.upper(), font=("Helvetica", 8, "bold"), fg="#006aff", bg="#1d2128").pack(anchor="w")
         tk.Label(card, textvariable=value_var, font=("Helvetica", 10, "bold"), fg="#f3f4f6", bg="#1d2128").pack(anchor="w", pady=(6, 0))
         return card
 
@@ -486,8 +486,8 @@ class YouTubeDownloaderApp:
         if "error" in lowered:
             return "#9f2d20"
         if "cancelled" in lowered:
-            return "#8a6d3b"
-        return "#1f2d2d"
+            return "#ffffff"
+        return "#ffffff"
 
     def load_selected_to_form(self, _event: tk.Event) -> None:
         selected = self.queue_list.curselection()
