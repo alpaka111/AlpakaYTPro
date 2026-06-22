@@ -5,6 +5,8 @@ import queue
 import subprocess
 import sys
 import threading
+import urllib.request
+import webbrowser
 import tkinter as tk
 from dataclasses import dataclass
 from datetime import datetime
@@ -12,6 +14,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from yt_dlp import YoutubeDL
 
+APP_VERSION = "1.0.1"
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 HISTORY_PATH = os.path.join(APP_DIR, "download_history.json")
 QUEUE_PATH = os.path.join(APP_DIR, "download_queue.json")
@@ -71,6 +74,7 @@ class YouTubeDownloaderApp:
         self._configure_styles()
         self._build_ui()
         self._load_queue()
+        self.root.after(2000, self.check_update)
         self._load_history_view()
         self._refresh_output_summary()
         self._refresh_queue_view()
@@ -708,7 +712,28 @@ class YouTubeDownloaderApp:
             pass
         finally:
             self.root.after(120, self._process_events)
+    
+    def check_update(self):
+        try:
+            url = "https://api.github.com/repos/alpaka111/AlpakaYTPro/releases/latest"
 
+            with urllib.request.urlopen(url, timeout=5) as r:
+                data = json.loads(r.read().decode())
+
+            latest = data["tag_name"].replace("v", "")
+
+            if latest != APP_VERSION:
+                if messagebox.askyesno(
+                    "Update available",
+                    f"New version: {latest}\nYour version: {APP_VERSION}\n\nOpen GitHub?"
+                ):
+                    webbrowser.open(data["html_url"])
+            else:
+                self.status_var.set("The program is up to date.")
+
+        except Exception:
+            self.status_var.set("Failed to check for updates.")
+    
 
 def main() -> None:
     root = tk.Tk()
